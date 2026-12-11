@@ -1,10 +1,13 @@
 # CS 116A Final Project: Distributed Ray Tracing (Project D)
 
 Soft shadows, depth of field, glossy reflection and jittered anti-aliasing, added to my course
-ray tracer (Rust, `glam`, `image`). Solo project.
+ray tracer (Rust, `glam`, `image`). Solo project by Ryan Hsieh.
 
 **Builds on lectures:** Sampling and Distributed Ray Tracing, Mesh Rendering (one flat-shaded icosahedron
-`PolyMesh` in the scene), Texture Mapping (the checker floor is an image texture). Video: _<link to Canvas upload>_
+`PolyMesh` in the scene), Texture Mapping (the checker floor is an image texture).
+
+**Video (5 min):** [Demo video](https://youtu.be/SDB3QPef43s)  
+**Poster:** [View PDF](final_project.pptx)
 
 ## Build and run
 
@@ -79,11 +82,12 @@ Default size is 1280x720; `images/` is created if missing. Noise vs shadow rays:
 ## Measurement
 
 Each run's `RESULT` line gives the time, rays traced and thread count. Numbers from my runs (release build, f32, 2 cores, Xeon @ 2.1 GHz),
-measured on the scene before the mesh gem was added back, so re-run to refresh them:
+measured before the mesh gem was added back, so re-run to refresh them. The current scene is 9 spheres, a floor plane and one 20-triangle mesh:
 
 * Hero: 1920x1080, 36 samples/pixel, 25 shadow rays/hit, 2 threads: 121 s, 1.96 billion rays (16 Mrays/s).
 * 960x540, all effects on (`--width 960 --height 540 --aa 2 --light-n 4`): 4.58 s with `--threads 1` vs 2.36 s with `--threads 2` (median of 3 runs, 1.94x); the two images are byte-identical.
 * Cost on the 16-sample base (3.5 s at 1280x720): area-light shadows with 36 rays/hit cost 33.0 s; depth of field and glossy reflection add under 0.2 s each.
+
 
 ## Academic references
 
