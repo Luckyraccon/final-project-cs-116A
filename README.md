@@ -7,7 +7,7 @@ ray tracer (Rust, `glam`, `image`). Solo project by Ryan Hsieh.
 `PolyMesh` in the scene), Texture Mapping (the checker floor is an image texture).
 
 **Video (5 min):** [Demo video](https://youtu.be/SDB3QPef43s)  
-**Poster:** [View PDF](final_project.pptx)
+**Poster:** [View PDF](final_project.pptx.pdf)
 
 ## Build and run
 
