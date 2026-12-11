@@ -3,16 +3,16 @@
 Soft shadows, depth of field, glossy reflection and jittered anti-aliasing, added to my course
 ray tracer (Rust, `glam`, `image`). Solo project.
 
-Sampling and Distributed Ray Tracing, Mesh Rendering (one flat-shaded icosahedron
+**Builds on lectures:** Sampling and Distributed Ray Tracing, Mesh Rendering (one flat-shaded icosahedron
 `PolyMesh` in the scene), Texture Mapping (the checker floor is an image texture). Video: _<link to Canvas upload>_
 
-# Build and run
+## Build and run
 
 ```
 cargo build --release
-cargo test --release                       # 51 tests 
-./target/release/raytracer d --out images/hero.png            # default settings
-./target/release/raytracer d --help                           # every switch
+cargo test --release                       # 51 tests (40 original + 11 new)
+cargo run --release -- d --out images/hero.png                # default settings
+cargo run --release -- d --help                               # every switch
 ```
 `cargo run --release` with no arguments still renders your earlier stages exactly as before
 (`stage2`, `stage3`). Every effect is a switch, so the same scene and camera render with it off and on:
@@ -25,7 +25,7 @@ cargo test --release                       # 51 tests
 | `--gloss G --gloss-fix on/off` | scales every material's roughness; resample reflection rays that point into the surface |
 | `--shadow-eps E` | shadow-ray `t_min`; `0` reproduces shadow acne |
 
-# Where the technique lives
+## Where the technique lives
 
 | file | what |
 |---|---|
@@ -40,42 +40,43 @@ cargo test --release                       # 51 tests
 the rest is new code): `Shape` gained a `Sync` bound so threads can share the scene, and `Plane` now
 returns uv = (x, z)/2 so it can carry a texture. `shade_pixel` and `render` are untouched.
 
-# The math
+### The math
 * *Pixels.* Pixel (x, y) becomes an n x n grid of cells; sample k is a random point inside cell k. Averaging n² rays estimates the pixel's area integral; jitter turns aliasing into noise (Cook 1986).
 * *Soft shadows.* An area light is the integral of point lights over a rectangle. I split the rectangle into m x m cells, take one random point `corner + a*edge_u + b*edge_v` per cell, cast a shadow ray to each, and average the Blinn-Phong terms. The penumbra is the fraction of the light that is visible.
 * *Depth of field.* The pinhole ray through the pixel is extended to the focal plane (`eye + dir*focus`, `dir` scaled so its component along the view axis is 1). The origin moves to a random point on a lens disk of radius `aperture` (square -> disk with the concentric map), and the ray is re-aimed at the same focal-plane point. Points on that plane stay sharp; others blur.
 * *Glossy reflection.* Mirror direction `r = d - 2(d.n)n`, perturbed to `normalize(r + roughness * p)` with `p` a random point in the unit ball. A perturbed ray can point into the surface; those are resampled (the fix).
 * *Shading.* `out*(1-kr) + reflected*kr`, recursion depth 3. Light has no distance falloff (like the course `shade_pixel`).
 
-# Reproducing the images
+## Reproducing the images
 
 Every run writes one PNG and prints a `RESULT` line with its seconds and ray count. Run these from the
-repository root after `cargo build --release`. `OFF` means the effect is off: hard shadows, pinhole camera, sharp mirrors.
+repository root (they work in PowerShell, cmd, bash and zsh). "Effect off" means hard shadows
+(`--light-scale 0`), pinhole camera (`--aperture 0`) and sharp mirrors (`--gloss 0`).
 
 ```
-R=./target/release/raytracer
-OFF="--light-scale 0 --aperture 0 --gloss 0"
-
 # Hero image (about 2-5 minutes)
-$R d --width 1920 --height 1080 --aa 6 --light-n 5 --out images/hero.png
+cargo run --release -- d --width 1920 --height 1080 --aa 6 --light-n 5 --out images/hero.png
 
-# Before / after, same camera and scene
-$R d --aa 1 --jitter off $OFF                      --out images/aa_before.png       # anti-aliasing
-$R d --aa 4 $OFF                                   --out images/aa_after.png        # also the "before" for the next three
-$R d --aa 4 --light-n 6 --aperture 0 --gloss 0     --out images/shadow_after.png    # soft shadows
-$R d --aa 4 --light-scale 0 --aperture 0.15 --gloss 0 --out images/dof_after.png    # depth of field
-$R d --aa 4 --light-scale 0 --aperture 0 --gloss 1 --out images/gloss_after.png     # glossy reflection
+# Anti-aliasing: before (1 sample, no jitter) and after (4x4 jittered). The "after" is also the
+# "before" for the next three pairs, since it has every other effect off.
+cargo run --release -- d --aa 1 --jitter off --light-scale 0 --aperture 0 --gloss 0 --out images/aa_before.png
+cargo run --release -- d --aa 4 --light-scale 0 --aperture 0 --gloss 0 --out images/aa_after.png
+
+# Soft shadows, depth of field, glossy reflection: one effect on at a time
+cargo run --release -- d --aa 4 --light-n 6 --aperture 0 --gloss 0 --out images/shadow_after.png
+cargo run --release -- d --aa 4 --light-scale 0 --aperture 0.15 --gloss 0 --out images/dof_after.png
+cargo run --release -- d --aa 4 --light-scale 0 --aperture 0 --gloss 1 --out images/gloss_after.png
 
 # Bug images, each with its fix
-$R d --aa 2 --light-n 4 --aperture 0 --gloss 0 --shadow-eps 0     --out images/bug_acne.png
-$R d --aa 2 --light-n 4 --aperture 0 --gloss 0                    --out images/bug_acne_fixed.png
-$R d --aa 4 --light-n 3 --aperture 0 --gloss 0 --jitter off       --out images/bug_banding.png
-$R d --aa 4 --light-n 3 --aperture 0 --gloss 0                    --out images/bug_banding_fixed.png
+cargo run --release -- d --aa 2 --light-n 4 --aperture 0 --gloss 0 --shadow-eps 0 --out images/bug_acne.png
+cargo run --release -- d --aa 2 --light-n 4 --aperture 0 --gloss 0 --out images/bug_acne_fixed.png
+cargo run --release -- d --aa 4 --light-n 3 --aperture 0 --gloss 0 --jitter off --out images/bug_banding.png
+cargo run --release -- d --aa 4 --light-n 3 --aperture 0 --gloss 0 --out images/bug_banding_fixed.png
 ```
 Default size is 1280x720; `images/` is created if missing. Noise vs shadow rays: render the same
-`--crop 560,400,480,260 --aa 1 $OFF` window with `--light-n 1`, `4` and `16` (and `--light-scale 1`).
+`--crop 560,400,480,260 --aa 1 --aperture 0 --gloss 0` window with `--light-n 1`, `4` and `16`.
 
-# Measurement
+## Measurement
 
 Each run's `RESULT` line gives the time, rays traced and thread count. Numbers from my runs (release build, f32, 2 cores, Xeon @ 2.1 GHz),
 measured on the scene before the mesh gem was added back, so re-run to refresh them:
@@ -83,7 +84,6 @@ measured on the scene before the mesh gem was added back, so re-run to refresh t
 * Hero: 1920x1080, 36 samples/pixel, 25 shadow rays/hit, 2 threads: 121 s, 1.96 billion rays (16 Mrays/s).
 * 960x540, all effects on (`--width 960 --height 540 --aa 2 --light-n 4`): 4.58 s with `--threads 1` vs 2.36 s with `--threads 2` (median of 3 runs, 1.94x); the two images are byte-identical.
 * Cost on the 16-sample base (3.5 s at 1280x720): area-light shadows with 36 rays/hit cost 33.0 s; depth of field and glossy reflection add under 0.2 s each.
-
 
 ## Academic references
 
