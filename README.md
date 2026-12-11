@@ -13,7 +13,7 @@ ray tracer (Rust, `glam`, `image`). Solo project by Ryan Hsieh.
 
 ```
 cargo build --release
-cargo test --release                       # 51 tests (40 original + 11 new)
+cargo test --release                       # 51 tests
 cargo run --release -- d --out images/hero.png                # default settings
 cargo run --release -- d --help                               # every switch
 ```
