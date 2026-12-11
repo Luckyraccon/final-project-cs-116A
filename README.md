@@ -40,7 +40,7 @@ cargo test --release                       # 51 tests
 the rest is new code): `Shape` gained a `Sync` bound so threads can share the scene, and `Plane` now
 returns uv = (x, z)/2 so it can carry a texture. `shade_pixel` and `render` are untouched.
 
-# The math, in my words
+# The math
 * *Pixels.* Pixel (x, y) becomes an n x n grid of cells; sample k is a random point inside cell k. Averaging n² rays estimates the pixel's area integral; jitter turns aliasing into noise (Cook 1986).
 * *Soft shadows.* An area light is the integral of point lights over a rectangle. I split the rectangle into m x m cells, take one random point `corner + a*edge_u + b*edge_v` per cell, cast a shadow ray to each, and average the Blinn-Phong terms. The penumbra is the fraction of the light that is visible.
 * *Depth of field.* The pinhole ray through the pixel is extended to the focal plane (`eye + dir*focus`, `dir` scaled so its component along the view axis is 1). The origin moves to a random point on a lens disk of radius `aperture` (square -> disk with the concentric map), and the ray is re-aimed at the same focal-plane point. Points on that plane stay sharp; others blur.
